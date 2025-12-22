@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>簡易 JS 計算機 (支援鍵盤)</title>
+    <style>
+        /* (CSS 樣式保持不變，與上一個版本相同) */
+        body { font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f9; margin: 0; }
+        .calculator { background-color: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 300px; }
+        #display { width: 100%; height: 60px; border: none; background-color: #222; color: #fff; font-size: 2.5rem; text-align: right; padding: 10px; box-sizing: border-box; border-radius: 10px; margin-bottom: 20px; }
+        .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        button { height: 60px; font-size: 1.5rem; border: none; border-radius: 10px; cursor: pointer; background-color: #e0e0e0; transition: background-color 0.2s; }
+        button:hover { background-color: #d4d4d4; }
+        button:active { transform: scale(0.98); }
+        .operator-btn { background-color: #ff9e43; color: white; }
+        .operator-btn:hover { background-color: #e58e3c; }
+        .clear-btn { background-color: #ff6b6b; color: white; }
+        .clear-btn:hover { background-color: #e05e5e; }
+        .equal-btn { background-color: #54a0ff; color: white; grid-column: span 2; }
+        .equal-btn:hover { background-color: #488ecc; }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <input type="text" id="display" readonly placeholder="0">
+        
+        <div class="keys">
+            <button onclick="clearDisplay()" class="clear-btn">C</button>
+            <button onclick="appendToDisplay('/')" class="operator-btn">/</button>
+            <button onclick="appendToDisplay('*')" class="operator-btn">×</button>
+            <button onclick="deleteLast()" class="operator-btn">←</button>
+            
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button onclick="appendToDisplay('-')" class="operator-btn">-</button>
+            
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button onclick="appendToDisplay('+')" class="operator-btn">+</button>
+            
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button onclick="calculate()" class="equal-btn">=</button>
+            
+            <button onclick="appendToDisplay('0')" style="grid-column: span 2;">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById("display");
+
+        // --- 原有功能 ---
+        function appendToDisplay(input) {
+            display.value += input;
+        }
+
+        function clearDisplay() {
+            display.value = "";
+        }
+
+        function deleteLast() {
+            display.value = display.value.slice(0, -1);
+        }
+
+        function calculate() {
+            try {
+                if(display.value === "") return; // 防止空字串計算報錯
+                display.value = eval(display.value);
+            } 
+            catch (error) {
+                display.value = "Error";
+                setTimeout(() => clearDisplay(), 1000);
+            }
+        }
+
+        // --- ★ 新增功能: 鍵盤監聽事件 ---
+        
+        document.addEventListener("keydown", function(event) {
+            // event.key 會抓取你按下的鍵名稱 (例如 "1", "Enter", "Backspace")
+            const key = event.key;
+
+            // 1. 允許輸入的數字與符號白名單
+            const allowedKeys = "0123456789+-*/.";
+
+            // 檢查按下的鍵是否在白名單內
+            if (allowedKeys.includes(key)) {
+                appendToDisplay(key);
+            }
+
+            // 2. 處理 Enter 鍵 (等於)
+            // 有些人習慣按 Enter，有些人習慣按鍵盤上的 =
+            else if (key === "Enter" || key === "=") {
+                event.preventDefault(); // 防止 Enter 鍵觸發其他可能的預設行為
+                calculate();
+            }
+
+            // 3. 處理 Backspace 鍵 (退格/刪除)
+            else if (key === "Backspace") {
+                deleteLast();
+            }
+
+            // 4. 處理 Escape 鍵 (清除全部 C)
+            else if (key === "Escape" || key.toLowerCase() === "c") {
+                clearDisplay();
+            }
+        });
+
+    </script>
+</body>
+</html>
